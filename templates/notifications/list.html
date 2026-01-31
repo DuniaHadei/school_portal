@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مركز التنبيهات</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;600;700&display=swap');
+        body { font-family: 'IBM Plex Sans Arabic', sans-serif; background: #f1f5f9; padding: 2rem; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .notification-item { background: white; padding: 1.5rem; border-radius: 1rem; margin-bottom: 1rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); display: flex; gap: 1.5rem; align-items: flex-start; border-right: 5px solid #cbd5e1; }
+        .unread { border-right-color: #4f46e5; background: #f5f3ff; }
+        .icon-box { width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #f1f5f9; font-size: 1.2rem; }
+        .notification-content h4 { margin: 0; color: #1e293b; }
+        .notification-content p { color: #64748b; margin: 0.5rem 0; font-size: 0.9rem; }
+        .time { font-size: 0.75rem; color: #94a3b8; }
+        .btn-action { display: inline-block; margin-top: 0.5rem; color: #4f46e5; text-decoration: none; font-weight: 600; font-size: 0.85rem; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h2 style="margin: 0; color: #1e293b;">التنبيهات والإشعارات</h2>
+            <a href="/dashboard/" style="text-decoration: none; color: #64748b;"><i class="fas fa-arrow-left"></i> العودة</a>
+        </div>
+
+        {% for note in notifications %}
+        <div class="notification-item {% if not note.is_read %}unread{% endif %}">
+            <div class="icon-box">
+                <i class="fas {% if 'درجة' in note.title %}fa-star{% elif 'واجب' in note.title %}fa-tasks{% elif 'رسوم' in note.title %}fa-wallet{% else %}fa-bell{% endif %}" style="color: #4f46e5;"></i>
+            </div>
+            <div class="notification-content">
+                <h4>{{ note.title }}</h4>
+                <p>{{ note.message }}</p>
+                <span class="time">{{ note.created_at|date:"d M, Y - h:i A" }}</span>
+                {% if note.link %}
+                <br><a href="{{ note.link }}" class="btn-action">عرض التفاصيل <i class="fas fa-chevron-left"></i></a>
+                {% endif %}
+            </div>
+        </div>
+        {% empty %}
+        <div style="text-align: center; padding: 5rem; color: #94a3b8;">
+            <i class="far fa-bell-slash fa-4x" style="margin-bottom: 1.5rem;"></i>
+            <p>لا توجد تنبيهات حالياً.</p>
+        </div>
+        {% endfor %}
+    </div>
+</body>
+</html>

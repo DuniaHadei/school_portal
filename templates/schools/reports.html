@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>التقارير التحليلية | {% if school %}{{ school.name }}{% else %}النظام العام{% endif %}</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=IBM+Plex+Sans+Arabic:wght@300;400;600;700&display=swap');
+        
+        :root {
+            --primary: #6366f1;
+            --primary-light: #818cf8;
+            --secondary: #64748b;
+            --bg: #f8fafc;
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --text-main: #0f172a;
+        }
+
+        body {
+            font-family: 'IBM+Plex+Sans+Arabic', 'Outfit', sans-serif;
+            background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+            color: var(--text-main);
+            margin: 0;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            background: var(--card-bg);
+            padding: 1.5rem 2.5rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .back-btn {
+            text-decoration: none;
+            color: var(--secondary);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: 0.3s;
+        }
+
+        .back-btn:hover { color: var(--primary); transform: translateX(5px); }
+
+        .report-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2rem;
+        }
+
+        .chart-card {
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: 2rem;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.05);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            transition: transform 0.3s;
+        }
+
+        .chart-card:hover { transform: translateY(-5px); }
+
+        .stat-highlight {
+            grid-column: span 2;
+            display: flex;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .highlight-box {
+            flex: 1;
+            background: white;
+            padding: 2rem;
+            border-radius: 1.5rem;
+            text-align: center;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.02);
+            border-right: 5px solid var(--primary);
+        }
+
+        .highlight-box h4 { margin: 0; color: var(--secondary); font-size: 0.9rem; }
+        .highlight-box .value { font-size: 2.5rem; font-weight: 800; color: var(--primary); margin: 0.5rem 0; }
+
+        h2 { margin: 0; font-size: 1.8rem; color: #1e293b; }
+        h3 { margin-bottom: 1.5rem; color: #334155; font-size: 1.1rem; }
+
+        @media (max-width: 768px) {
+            .report-grid { grid-template-columns: 1fr; }
+            .stat-highlight { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div>
+                <h2>التقارير والتحليلات</h2>
+                <p style="color: var(--secondary); margin: 0.2rem 0 0 0;">
+                    {% if school %}<i class="fas fa-school"></i> {{ school.name }}{% else %}إحصائيات النظام الشاملة{% endif %}
+                </p>
+            </div>
+            <a href="/dashboard/" class="back-btn">العودة للوحة التحكم <i class="fas fa-arrow-left"></i></a>
+        </header>
+
+        {% if error %}
+            <div style="background: #fee2e2; color: #991b1b; padding: 2rem; border-radius: 1rem; text-align: center;">
+                <i class="fas fa-exclamation-triangle fa-2x"></i>
+                <p>{{ error }}</p>
+            </div>
+        {% else %}
+            <div class="stat-highlight">
+                <div class="highlight-box">
+                    <h4>نسبة النجاح العامة</h4>
+                    <div class="value">{{ pass_rate }}%</div>
+                    <div style="font-size: 0.8rem; color: #94a3b8;">من إجمالي {{ total_marks }} درجة مسجلة</div>
+                </div>
+                <div class="highlight-box" style="border-right-color: #10b981;">
+                    <h4>تقرير الأداء</h4>
+                    <div class="value" style="color: #10b981;">{% if pass_rate > 70 %}ممتاز{% elif pass_rate > 50 %}جيد{% else %}يحتاج تحسين{% endif %}</div>
+                    <div style="font-size: 0.8rem; color: #94a3b8;">بناءً على نتائج الاختبارات الأخيرة</div>
+                </div>
+            </div>
+
+            <div class="report-grid">
+                <!-- Chart 1: Students per Grade -->
+                <div class="chart-card">
+                    <h3><i class="fas fa-chart-pie" style="color: #8b5cf6;"></i> توزيع الطلاب على المستويات</h3>
+                    <canvas id="gradeChart"></canvas>
+                </div>
+
+                <!-- Chart 2: Subject Performance -->
+                <div class="chart-card">
+                    <h3><i class="fas fa-chart-line" style="color: #3b82f6;"></i> متوسط الأداء حسب المادة</h3>
+                    <canvas id="subjectChart"></canvas>
+                </div>
+
+                <!-- Chart 3: Teachers Specialization -->
+                <div class="chart-card" style="grid-column: span 2;">
+                    <h3><i class="fas fa-chalkboard-teacher" style="color: #f59e0b;"></i> توزيع الكادر التعليمي حسب التخصص</h3>
+                    <canvas id="teacherChart"></canvas>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <script>
+        // Data from Django
+        const gradeData = {
+            labels: [{% for item in students_by_grade %}'{{ item.grade_level__name }}',{% endfor %}],
+            datasets: [{
+                label: 'عدد الطلاب',
+                data: [{% for item in students_by_grade %}{{ item.count }},{% endfor %}],
+                backgroundColor: ['#6366f1', '#8b5cf6', '#a855f7', '#d946ef', '#ec4899', '#f43f5e'],
+                borderWidth: 0
+            }]
+        };
+
+        const subjectData = {
+            labels: [{% for item in subject_performance %}'{{ item.exam__subject__name }}',{% endfor %}],
+            datasets: [{
+                label: 'متوسط الدرجة',
+                data: [{% for item in subject_performance %}{{ item.avg_score|floatformat:1 }},{% endfor %}],
+                backgroundColor: 'rgba(59, 130, 246, 0.2)',
+                borderColor: '#3b82f6',
+                borderWidth: 2,
+                fill: true,
+                tension: 0.4
+            }]
+        };
+
+        const teacherData = {
+            labels: [{% for item in teachers_by_specialization %}'{{ item.specialization }}',{% endfor %}],
+            datasets: [{
+                label: 'عدد المعلمين',
+                data: [{% for item in teachers_by_specialization %}{{ item.count }},{% endfor %}],
+                backgroundColor: '#f59e0b',
+                borderRadius: 10
+            }]
+        };
+
+        // Initialize Charts
+        window.onload = function() {
+            new Chart(document.getElementById('gradeChart'), {
+                type: 'doughnut',
+                data: gradeData,
+                options: { plugins: { legend: { position: 'bottom' } }, cutout: '70%'}
+            });
+
+            new Chart(document.getElementById('subjectChart'), {
+                type: 'line',
+                data: subjectData,
+                options: { 
+                    scales: { y: { beginAtZero: true, max: 100 } },
+                    plugins: { legend: { display: false } }
+                }
+            });
+
+            new Chart(document.getElementById('teacherChart'), {
+                type: 'bar',
+                data: teacherData,
+                options: { 
+                    indexAxis: 'y',
+                    plugins: { legend: { display: false } }
+                }
+            });
+        };
+    </script>
+</body>
+</html>

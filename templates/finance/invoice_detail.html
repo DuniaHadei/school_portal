@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تفاصيل الفاتورة | {{ invoice.title }}</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;600;700&display=swap');
+        body { font-family: 'IBM Plex Sans Arabic', sans-serif; background: #f1f5f9; padding: 2rem; }
+        .invoice-box { max-width: 800px; margin: 0 auto; background: white; padding: 3rem; border-radius: 1rem; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
+        .header-grid { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 2px solid #f1f5f9; padding-bottom: 2rem; margin-bottom: 2rem; }
+        .amounts-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 3rem; text-align: center; }
+        .amount-item { background: #f8fafc; padding: 1.5rem; border-radius: 1rem; }
+        .amount-item h4 { margin: 0; color: #64748b; font-size: 0.9rem; }
+        .amount-item div { font-size: 1.5rem; font-weight: 800; margin-top: 0.5rem; }
+        
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: right; background: #f8fafc; padding: 1rem; color: #64748b; }
+        td { padding: 1rem; border-bottom: 1px solid #f1f5f9; }
+
+        .btn-print { background: #1e293b; color: white; padding: 0.8rem 1.5rem; border-radius: 0.5rem; text-decoration: none; display: inline-block; }
+        @media print { .no-print { display: none; } .invoice-box { box-shadow: none; padding: 0; } }
+    </style>
+</head>
+<body>
+    <div class="invoice-box">
+        <div class="no-print" style="margin-bottom: 2rem;">
+            <a href="/finance/summary/" style="text-decoration: none; color: #4f46e5; font-weight: 600;"><i class="fas fa-arrow-right"></i> العودة للسجل المالي</a>
+            <a href="javascript:window.print()" class="btn-print" style="float: left;"><i class="fas fa-print"></i> طباعة الإيصال</a>
+        </div>
+
+        <div class="header-grid">
+            <div>
+                <h1 style="color: #1e293b; margin: 0;">{{ invoice.title }}</h1>
+                <p style="color: #64748b;">رقم الفاتورة: #INV-{{ invoice.id|stringformat:"05d" }}</p>
+            </div>
+            <div style="text-align: left;">
+                <h3 style="margin: 0;">نظام مدرسة التميز</h3>
+                <p style="color: #64748b;">تاريخ الفاتورة: {{ invoice.created_at|date:"d M, Y" }}</p>
+            </div>
+        </div>
+
+        <div style="margin-bottom: 3rem;">
+            <h4 style="color: #64748b; margin-bottom: 1rem;">بيانات الطالب</h4>
+            <div style="font-size: 1.2rem; font-weight: 700;">{{ invoice.student.user.get_full_name }}</div>
+            <p style="color: #64748b; margin: 0.5rem 0;">{{ invoice.student.grade_level.name }} | الرقم الدراسي: {{ invoice.student.student_number }}</p>
+        </div>
+
+        <div class="amounts-grid">
+            <div class="amount-item">
+                <h4>الإجمالي</h4>
+                <div style="color: #1e293b;">{{ invoice.total_amount }} ر.س</div>
+            </div>
+            <div class="amount-item">
+                <h4>المدفوع</h4>
+                <div style="color: #10b981;">{{ invoice.paid_amount }} ر.س</div>
+            </div>
+            <div class="amount-item">
+                <h4>المتبقي</h4>
+                <div style="color: #ef4444;">{{ invoice.balance }} ر.س</div>
+            </div>
+        </div>
+
+        <h3 style="border-bottom: 2px solid #f1f5f9; padding-bottom: 0.5rem; margin-bottom: 1.5rem;">سجل الدفعات</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>تاريخ الدفع</th>
+                    <th>طريقة الدفع</th>
+                    <th>رقم المرجع</th>
+                    <th style="text-align: left;">المبلغ</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for pay in invoice.payments.all %}
+                <tr>
+                    <td>{{ pay.payment_date|date:"d M, Y" }}</td>
+                    <td>{{ pay.get_payment_method_display }}</td>
+                    <td>{{ pay.reference_number|default:"-" }}</td>
+                    <td style="text-align: left; font-weight: 700;">{{ pay.amount }} ر.س</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" style="text-align: center; color: #94a3b8; padding: 2rem;">لا توجد دفعات مسجلة بعد.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div style="margin-top: 4rem; padding-top: 2rem; border-top: 1px solid #f1f5f9; color: #94a3b8; font-size: 0.8rem; text-align: center;">
+            هذه فاتورة آلية صادرة عن النظام المالي لمدرسة التميز.
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تصحيح الواجب | {{ submission.student.user.get_full_name }}</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;600;700&display=swap');
+        body { font-family: 'IBM Plex Sans Arabic', sans-serif; background: #f1f5f9; padding: 2rem; }
+        .grade-card { max-width: 700px; margin: 0 auto; background: white; padding: 2.5rem; border-radius: 2rem; box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
+        .submission-content { background: #f8fafc; padding: 1.5rem; border-radius: 1.2rem; margin-bottom: 2rem; border-right: 4px solid #4f46e5; }
+        label { display: block; margin-bottom: 0.5rem; font-weight: 600; color: #1e293b; }
+        input, textarea { width: 100%; padding: 1rem; border: 1px solid #e2e8f0; border-radius: 1rem; font-family: inherit; box-sizing: border-box; }
+        .btn-save { width: 100%; background: #4f46e5; color: white; padding: 1.2rem; border: none; border-radius: 1rem; font-weight: 700; cursor: pointer; transition: 0.3s; margin-top: 1.5rem; }
+        .btn-save:hover { background: #4338ca; }
+    </style>
+</head>
+<body>
+    <div class="grade-card">
+        <h2 style="margin-top: 0; color: #1e293b;">مراجعة حل الطالب: {{ submission.student.user.get_full_name }}</h2>
+        
+        <div class="submission-content">
+            <h4 style="margin-top: 0;"><i class="fas fa-file-alt"></i> إجابة الطالب:</h4>
+            <div style="white-space: pre-wrap; color: #334155; margin-bottom: 1rem;">{{ submission.content|default:"لا يوجد نص مكتوب." }}</div>
+            
+            {% if submission.file_submission %}
+            <a href="{{ submission.file_submission.url }}" style="text-decoration: none; background: #eef2ff; color: #4f46e5; padding: 0.8rem 1.2rem; border-radius: 0.8rem; display: inline-block; font-weight: 600;">
+                <i class="fas fa-download"></i> تحميل ملف الطالب المرفق
+            </a>
+            {% endif %}
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+            <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 1.5rem;">
+                <div>
+                    <label>الدرجة المستحقة</label>
+                    <input type="number" step="0.5" name="grade" required value="{{ submission.grade|default:'' }}" placeholder="مثلاً: 10">
+                </div>
+                <div>
+                    <label>تاريخ التسليم</label>
+                    <div style="padding: 1rem; background: #f1f5f9; border-radius: 1rem; color: #64748b; font-size: 0.9rem;">
+                        {{ submission.submitted_at|date:"d M, Y - h:i A" }}
+                    </div>
+                </div>
+            </div>
+            
+            <div style="margin-top: 1.5rem;">
+                <label>ملاحظات المعلم (Feedback)</label>
+                <textarea name="feedback" rows="4" placeholder="اكتب ملاحظاتك للطالب هنا لتعزيز مستواه...">{{ submission.teacher_feedback|default:'' }}</textarea>
+            </div>
+            
+            <button type="submit" class="btn-save">حفظ الدرجة والملاحظات</button>
+            <a href="/assignments/view/{{ submission.assignment.id }}/" style="display: block; text-align: center; margin-top: 1.5rem; color: #64748b; text-decoration: none;">إلغاء</a>
+        </form>
+    </div>
+</body>
+</html>

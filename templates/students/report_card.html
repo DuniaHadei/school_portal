@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>كشف الدرجات النهائي | {{ student.user.get_full_name }}</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'IBM Plex Sans Arabic', sans-serif;
+            background: #f1f5f9;
+            margin: 0;
+            padding: 3rem;
+            color: #1e293b;
+        }
+
+        .report-content {
+            background: white;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 4rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.1);
+            position: relative;
+            border: 15px solid #f8fafc;
+        }
+
+        /* تصميم الإطار المزخرف */
+        .report-content::before {
+            content: '';
+            position: absolute;
+            top: 10px; left: 10px; right: 10px; bottom: 10px;
+            border: 2px solid #e2e8f0;
+            pointer-events: none;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid #1e293b;
+            padding-bottom: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .school-info h1 { margin: 0; font-size: 1.8rem; color: #1e293b; }
+        .school-info p { margin: 0.3rem 0; color: #64748b; font-size: 0.9rem; }
+
+        .report-title {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+        .report-title h2 {
+            font-size: 2.2rem;
+            margin: 0;
+            color: #1e293b;
+            text-decoration: underline;
+            text-underline-offset: 10px;
+        }
+
+        .student-meta {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 3rem;
+            background: #f8fafc;
+            padding: 2rem;
+            border-radius: 1rem;
+        }
+        .meta-item { font-size: 1.1rem; }
+        .meta-item strong { color: #475569; margin-left: 0.5rem; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 3rem;
+        }
+        th {
+            background: #1e293b;
+            color: white;
+            padding: 1rem;
+            text-align: right;
+        }
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .total-row {
+            background: #f1f5f9;
+            font-weight: 800;
+        }
+
+        .final-result {
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+            margin-top: 4rem;
+            padding: 2rem;
+            border: 2px dashed #cbd5e1;
+            border-radius: 1.5rem;
+        }
+        .result-box h4 { margin: 0; color: #64748b; }
+        .result-box div { font-size: 2rem; font-weight: 800; color: #1e293b; margin-top: 0.5rem; }
+
+        .signatures {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 5rem;
+            text-align: center;
+        }
+        .sig-box { width: 200px; border-top: 1px solid #1e293b; padding-top: 1rem; }
+
+        @media print {
+            body { background: white; padding: 0; }
+            .report-content { box-shadow: none; border: none; padding: 2rem; }
+            .no-print { display: none; }
+        }
+
+        .btn-print {
+            position: fixed;
+            bottom: 2rem;
+            left: 2rem;
+            background: #1e293b;
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 3rem;
+            text-decoration: none;
+            font-weight: 700;
+            box-shadow: 0 10px 15px rgba(0,0,0,0.2);
+            z-index: 100;
+        }
+    </style>
+</head>
+<body>
+    <a href="javascript:window.print()" class="btn-print no-print"><i class="fas fa-print"></i> طباعة الشهادة / حفظ PDF</a>
+    <a href="/dashboard/" class="no-print" style="position: fixed; top: 2rem; left: 2rem; color: #1e293b; text-decoration: none; font-weight: 600;"><i class="fas fa-arrow-left"></i> العودة</a>
+
+    <div class="report-content">
+        <header>
+            <div class="school-info">
+                <h1>{{ school.name|default:"مدرسة التميز والإبداع" }}</h1>
+                <p><i class="fas fa-map-marker-alt"></i> {{ school.address|default:"المملكة العربية السعودية" }}</p>
+                <p><i class="fas fa-phone"></i> {{ school.phone|default:"0123456789" }}</p>
+            </div>
+            <div class="school-logo">
+                {% if school.logo %}
+                    <img src="{{ school.logo.url }}" alt="Logo" style="height: 100px;">
+                {% else %}
+                    <i class="fas fa-school fa-5x" style="color: #cbd5e1;"></i>
+                {% endif %}
+            </div>
+        </header>
+
+        <div class="report-title">
+            <h2>شهادة إثبات درجات</h2>
+        </header>
+
+        <div class="student-meta">
+            <div class="meta-item"><strong>اسم الطالب:</strong> {{ student.user.get_full_name }}</div>
+            <div class="meta-item"><strong>الرقم الدراسي:</strong> {{ student.student_number }}</div>
+            <div class="meta-item"><strong>الصف الدراسي:</strong> {{ student.grade_level.name }}</div>
+            <div class="meta-item"><strong>الفصل/الشعبة:</strong> {{ student.division.name }}</div>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>المادة الدراسية</th>
+                    <th style="text-align: center;">الدرجة المستحقة</th>
+                    <th style="text-align: center;">الدرجة الحاصل عليها</th>
+                    <th style="text-align: center;">النسبة</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for subject, data in report_data.items %}
+                <tr>
+                    <td>{{ subject }}</td>
+                    <td style="text-align: center;">{{ data.possible }}</td>
+                    <td style="text-align: center;">{{ data.earned }}</td>
+                    <td style="text-align: center; font-weight: 700;">
+                        {% widthratio data.earned data.possible 100 %}%
+                    </td>
+                </tr>
+                {% endfor %}
+                <tr class="total-row">
+                    <td>المجموع الكلي</td>
+                    <td style="text-align: center;">{{ total_possible }}</td>
+                    <td style="text-align: center;">{{ total_earned }}</td>
+                    <td style="text-align: center;">{{ percentage }}%</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="final-result">
+            <div class="result-box">
+                <h4>النسبة المئوية</h4>
+                <div>{{ percentage }}%</div>
+            </div>
+            <div class="result-box">
+                <h4>التقدير العام</h4>
+                <div style="color: #16a34a;">{{ rating }}</div>
+            </div>
+            <div class="result-box">
+                <h4>حالة الطالب</h4>
+                <div style="color: #1e40af;">{% if percentage >= 50 %}ناجح{% else %}راسب{% endif %}</div>
+            </div>
+        </div>
+
+        <div class="signatures">
+            <div class="sig-box">
+                خيتم المدرسة
+            </div>
+            <div class="sig-box">
+                توقيع مدير المدرسة
+            </div>
+            <div class="sig-box">
+                توقيع وكيل الشؤون التعليمية
+            </div>
+        </div>
+    </div>
+</body>
+</html>

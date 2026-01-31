@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بوابة المدرسة المتميزة | نظام إدارة تعليمي متكامل</title>
+    {% load static %}
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=99.9">
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+</head>
+<body hx-boost="true">
+
+    <nav class="navbar">
+        <a href="/" class="brand">
+            <i class="fas fa-graduation-cap"></i>
+            <span>البوابة الذكية</span>
+        </a>
+        <ul class="nav-links">
+            <li><a href="#features">المميزات</a></li>
+            <li><a href="#about">عن المنصة</a></li>
+            <li><a href="#contact">تواصل معنا</a></li>
+        </ul>
+        <div class="auth-btns">
+            {% if user.is_authenticated %}
+                <a href="/dashboard/" class="btn btn-primary">لوحة التحكم</a>
+            {% else %}
+                <a href="/login/" class="btn btn-primary">تسجيل الدخول</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="hero-content">
+            <p class="hero-desc">
+                بوابتكم الرقمية التي تجمع مئات المدارس في نظام مركزي ذكي. نوفر لكل مؤسسة تعليمية بيئة مستقلة لإدارة طلابها، معلميها، وجداولها بأعلى معايير الأمان.
+            </p>
+            <div class="hero-actions">
+                {% if user.is_authenticated %}
+                    <a href="/dashboard/" class="btn btn-primary">لوحة إدارة مدرستك <i class="fas fa-arrow-left"></i></a>
+                {% else %}
+                    <a href="/admin/" class="btn btn-primary">سجل مدرستك الآن</a>
+                    <a href="/login/" class="btn btn-secondary" style="background: white; border: 2px solid var(--primary); color: var(--primary); margin-right: 1rem;">دخول المستخدمين</a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="hero-image">
+            <img src="{% static 'assets/school_hero.png' %}" alt="School Portal Illustration">
+        </div>
+    </header>
+
+    <div class="stats-bar">
+        <div class="stat-item">
+            <h3>+{{ student_count|default:"100" }}</h3>
+            <p>طالب متميز</p>
+        </div>
+        <div class="stat-item">
+            <h3>+{{ teacher_count|default:"10" }}</h3>
+            <p>معلم خبير</p>
+        </div>
+        <div class="stat-item">
+            <h3>%100</h3>
+            <p>تقارير دقيقة</p>
+        </div>
+        <div class="stat-item">
+            <h3>24/7</h3>
+            <p>دعم فني</p>
+        </div>
+    </div>
+
+    <section id="features">
+        <div class="section-header">
+            <h2>لماذا تختار منصتنا؟</h2>
+            <p>حلول تقنية مبتكرة مصممة خصيصاً لتلبية احتياجات المؤسسات التعليمية الحديثة.</p>
+        </div>
+
+        <div class="features-grid">
+            <div class="card">
+                <div class="card-icon"><i class="fas fa-chart-pie"></i></div>
+                <h3>تقارير ذكية</h3>
+                <p>تحليل فوري لمستوى الطلاب الأكاديمي مع رسوم بيانية توضح تقدم المستوى طوال العام.</p>
+            </div>
+            <div class="card">
+                <div class="card-icon"><i class="fas fa-user-shield"></i></div>
+                <h3>بوابة ولي الأمر</h3>
+                <p>متابعة مباشرة من ولي الأمر للحضور، الغياب، الواجبات، والنتائج المالية لأبنائه.</p>
+            </div>
+            <div class="card">
+                <div class="card-icon"><i class="fas fa-calendar-check"></i></div>
+                <h3>جدول دراسي مرن</h3>
+                <p>تخطيط آلي للحصص الدراسية وتوزيع المواد على المعلمين والقاعات بدقة.</p>
+            </div>
+            <div class="card">
+                <div class="card-icon"><i class="fas fa-wallet"></i></div>
+                <h3>إدارة مالية كاملة</h3>
+                <p>نظام محاسبي متكامل لتتبع الرسوم الدراسية، الفواتير، وعمليات الدفع الإلكتروني.</p>
+            </div>
+            <div class="card">
+                <div class="card-icon"><i class="fas fa-bell"></i></div>
+                <h3>إشعارات فورية</h3>
+                <p>تواصل فعال عبر إشعارات تصل للمستخدمين عند رصد الدرجات أو إضافة واجبات جديدة.</p>
+            </div>
+            <div class="card">
+                <div class="card-icon"><i class="fas fa-file-pdf"></i></div>
+                <h3>شهادات رقمية</h3>
+                <p>إمكانية استخراج الشهادات وكشوف الدرجات بصيغة PDF قابلة للطباعة بضغطة زر.</p>
+            </div>
+        </div>
+    </section>
+
+    <footer style="background: var(--dark); color: white; padding: 4rem 5% 2rem; text-align: center;">
+        <div style="margin-bottom: 2rem;">
+            <h2>مدرستنا الذكية</h2>
+            <p style="color: #94a3b8;">نحو تعليم رقمي متطور</p>
+        </div>
+        <p style="color: #627d98;">&copy; 2026 جميع الحقوق محفوظة لـ نظام إدارة المدرسة المتميزة</p>
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>السجل المالي | نظام إدارة المدرسة</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;600;700&display=swap');
+        
+        body { font-family: 'IBM Plex Sans Arabic', sans-serif; background: #f8fafc; margin: 0; padding: 2rem; }
+        .container { max-width: 1000px; margin: 0 auto; }
+        
+        header { background: white; padding: 2rem; border-radius: 1.5rem; box-shadow: 0 10px 25px rgba(0,0,0,0.05); margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center; border-right: 6px solid #10b981; }
+        
+        .summary-banner { background: #1e293b; color: white; padding: 2rem; border-radius: 1.5rem; margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center; }
+        .amount-big { font-size: 2.5rem; font-weight: 800; color: #10b981; }
+
+        .invoice-card { background: white; padding: 1.5rem; border-radius: 1.2rem; margin-bottom: 1rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); display: flex; justify-content: space-between; align-items: center; transition: 0.3s; }
+        .invoice-card:hover { transform: scale(1.01); }
+
+        .status-badge { padding: 0.4rem 1rem; border-radius: 2rem; font-size: 0.8rem; font-weight: 700; }
+        .paid { background: #dcfce7; color: #15803d; }
+        .unpaid { background: #fee2e2; color: #991b1b; }
+        .partial { background: #fef3c7; color: #b45309; }
+
+        .btn-view { text-decoration: none; color: #4f46e5; font-weight: 600; border: 2px solid #4f46e5; padding: 0.5rem 1.2rem; border-radius: 0.8rem; transition: 0.3s; }
+        .btn-view:hover { background: #4f46e5; color: white; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div>
+                <h2 style="margin: 0; color: #1e293b;">السجل المالي والمصروفات</h2>
+                <p style="color: #64748b; margin: 0.3rem 0 0 0;">تابع الرسوم الدراسية وحالة الدفعات المالية.</p>
+            </div>
+            <a href="/dashboard/" style="text-decoration: none; color: #64748b; font-weight: 600;"><i class="fas fa-arrow-left"></i> العودة</a>
+        </header>
+
+        <div class="summary-banner">
+            <div>
+                <h3 style="margin: 0;">إجمالي المبلغ المستحق</h3>
+                <p style="color: #94a3b8; margin: 0.5rem 0 0 0;">يرجى سداد المبالغ المتأخرة لتجنب تعليق الخدمات.</p>
+            </div>
+            <div class="amount-big">{{ total_due }} <small style="font-size: 1rem;">ر.س</small></div>
+        </div>
+
+        <h3 style="color: #1e293b; margin-bottom: 1.5rem;">قائمة الفواتير</h3>
+
+        {% for inv in invoices %}
+        <div class="invoice-card">
+            <div>
+                <div style="font-weight: 700; color: #1e293b; font-size: 1.1rem;">{{ inv.title }}</div>
+                <div style="color: #64748b; font-size: 0.85rem; margin-top: 0.3rem;">
+                    <i class="far fa-user"></i> {{ inv.student.user.get_full_name }} | 
+                    <i class="far fa-calendar"></i> يستحق في: {{ inv.due_date|date:"d M, Y" }}
+                </div>
+            </div>
+            <div style="text-align: left; display: flex; align-items: center; gap: 2rem;">
+                <div style="text-align: center;">
+                    <div style="font-weight: 800; color: #1e293b;">{{ inv.total_amount }} ر.س</div>
+                    <div style="font-size: 0.75rem; color: #64748b;">المتبقي: {{ inv.balance }} ر.س</div>
+                </div>
+                <span class="status-badge {{ inv.status }}">
+                    {{ inv.get_status_display }}
+                </span>
+                <a href="/finance/invoice/{{ inv.id }}/" class="btn-view">التفاصيل</a>
+            </div>
+        </div>
+        {% empty %}
+        <div style="text-align: center; padding: 5rem; background: white; border-radius: 1.5rem; color: #94a3b8;">
+            <i class="fas fa-file-invoice-dollar fa-4x" style="margin-bottom: 1.5rem;"></i>
+            <p>لا توجد فواتير مسجلة حالياً.</p>
+        </div>
+        {% endfor %}
+    </div>
+</body>
+</html>
